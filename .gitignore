@@ -1,0 +1,29 @@
+# Dependencies dan hasil build
+node_modules/
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/island.msix
+src-tauri/*.pfx
+*.msi
+*.msix
+
+# Model bahasa dan basis data Wikipedia dihapus dari proyek
+AI/
+
+# Kredensial, API key, dan sertifikat privat
+arn.key
+**/arn.key
+.env
+.env.*
+!.env.example
+gmail_client.json
+gmail.json
+*.pfx
+*.p12
+*.key
+
+# File sementara dan log
+*.log
+*.tmp

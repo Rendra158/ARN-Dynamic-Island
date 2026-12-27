@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Island AI</title>
+
+<style>
+	html, body {
+		margin: 0;
+		background: transparent;
+		overflow: hidden;
+	}
+
+	body:not(.ready) .stack {
+		visibility: hidden;
+	}
+  body.booting .stack > :not(.island) {
+    display: none !important;
+  }
+
+  body.booting .island {
+    width: 110px !important;
+    height: 12px !important;
+    border-radius: 0 0 6px 6px !important;
+    background: var(--biru) !important;
+	  pointer-events: none !important;    
+  }  
+</style>
+
+</head>
+<body class="booting">
+<div class="stack">
+  <div class="island" id="island" aria-label="Tanya jawab AI">
+    <div class="row">
+      <button class="ico" title="Klik: nyalakan AI · Tahan / klik kanan: pilih mode" aria-label="AI dan pilih mode"><img class="icon" src="/Asset/AI.svg" alt=""><i class="dot" id="dot"></i></button>
+      <textarea id="q" rows="1" placeholder="Tanya sesuatu..."></textarea>
+
+      <div class="cal" id="cal"></div>
+      <div class="picker" id="picker">
+        <button data-mode="ai" title="AI"><img src="/Asset/AI.svg" alt="AI"></button>
+        <button data-mode="cal" title="Kalender"><img src="/Asset/Calendar.svg" alt="Kalender"><i class="dot" id="dotCal"></i></button>
+        <button data-mode="notif" title="Notifikasi"><img src="/Asset/Notification.svg" alt="Notifikasi"><i class="dot" id="pickDot"></i></button>
+        <button data-mode="tr" title="Musik & lirik"><img id="pickTr" alt="Transkripsi"></button>
+        <button data-mode="wx" title="Cuaca"><img src="/Asset/Weather.svg" alt="Cuaca"></button>
+        <button data-mode="time" title="Waktu"><img src="/Asset/Time.svg" alt="Waktu"></button>
+        <button data-mode="calc" title="Kalkulator"><img src="/Asset/Calculator.svg" alt="Kalkulator"></button>
+        <button data-mode="ib" title="Ibadah"><img src="/Asset/Ibadah.svg" alt="Ibadah"></button>
+        <button data-mode="set" title="Pengaturan"><img src="/Asset/Settings.svg" alt="Pengaturan"></button>
+      </div>
+
+      <div class="ntabs" id="ntabs">
+        <button data-src="wa" title="WhatsApp"><img src="/Asset/WhatsApp.svg" alt="WhatsApp"><i class="dot" id="dotWa"></i></button>
+        <button data-src="yt" title="YouTube"><img src="/Asset/YouTube.svg" alt="YouTube"><i class="dot" id="dotYt"></i></button>
+        <button data-src="gm" title="Gmail"><img src="/Asset/Gmail.svg" alt="Gmail"><i class="dot" id="dotGm"></i></button>
+        <button data-src="pt" title="Penting"><img src="/Asset/Important.svg" alt="Penting"><i class="dot" id="dotPt"></i></button>
+      </div>
+
+      <div class="trbar" id="trbar">
+          <div id="trSel" class="tr-meta">
+              <span class="tr-title">Tidak ada musik</span>
+              <span class="tr-artist"></span>
+          </div>
+
+          <button class="mb tog" id="mLy" title="Lirik di semua mode"></button>
+          <button class="mb" id="mPrev" title="Sebelumnya"></button>
+          <button class="mb" id="mPlay" title="Putar / Jeda"></button>
+          <button class="mb" id="mNext" title="Berikutnya"></button>
+      </div>
+
+      <div class="mtabs" id="tTabs">
+        <button data-t="tm" title="Timer"><img src="/Asset/Time.svg" alt="Timer"></button>
+        <button data-t="sw" title="Stopwatch"><img src="/Asset/Stopwatch.svg" alt="Stopwatch"></button>
+        <button data-t="al" title="Alarm"><img src="/Asset/Notification.svg" alt="Alarm"></button>
+      </div>
+      <div class="mtabs" id="ibTabs">
+        <button data-ib="jd" title="Jadwal"><img src="/Asset/Calendar.svg" alt="Jadwal"></button>
+        <button data-ib="qr" title="Al-Qur'an"><img src="/Asset/Ibadah.svg" alt="Al-Qur'an"></button>
+      </div>
+
+      <div class="mtabs" id="sTabs">
+        <button data-s="sc" class="on">Shortcut</button>
+        <button data-s="di">Island</button>
+        <button data-s="kon">Koneksi</button>
+      </div>      
+
+      <button class="act" id="stop" title="Berhenti" aria-label="Berhenti"><img src="/Asset/Stop.svg" alt=""></button>
+      <button class="act" id="newChat" title="Chat baru" aria-label="Chat baru"><img src="/Asset/New.svg" alt=""></button>
+      <div class="pop" id="pop"><span id="popT"></span></div>
+
+      <button class="act" id="web" title="Cari di web" aria-label="Cari di web" aria-pressed="false"><img src="/Asset/Web.svg" alt=""></button>
+      <button class="btn-close" id="close" title="Tutup" aria-label="Tutup"><img src="/Asset/Arrow-Up.svg" alt=""></button>
+    </div>
+  </div>
+
+  <div class="answer" id="a"></div>
+
+  <div class="remind" id="rem">
+    <div class="rem-head" id="remHead"></div>
+    <div class="rem-list" id="remList"></div>
+    <div class="rem-add">
+      <input id="remIn" type="text" placeholder="Tambah pengingat, lalu Enter" autocomplete="off">
+      <input id="remTime" type="text" class="jam" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Jam pengingat" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="remind" id="nl">
+    <div class="nl-head" id="nlHead"></div>
+    <div class="rem-list nl-list" id="nlList"></div>
+    <input id="ytIn" type="text" placeholder="Tambah channel (URL atau ID), lalu Enter" autocomplete="off" style="display:none">
+  </div>
+
+  <div class="remind" id="wx">
+    <div class="rem-head" id="wxHead"></div>
+    <div class="rem-list" id="wxList"></div>
+    <input id="wxIn" type="text" placeholder="Kode ADM4 / auto" autocomplete="off" hidden>
+  </div>
+
+  <div class="remind" id="trsrc"></div>
+
+  <div class="remind" id="setp">
+    <div data-set="sc">
+      <div class="sc-row"><span>Jawab soal</span><button data-sc="0"></button></div>
+      <div class="sc-row"><span>Anti kursor</span><button data-sc="1"></button></div>
+      <div class="sc-row"><span>Sembunyikan</span><button data-sc="2"></button></div>
+      <div class="rem-head" id="scMsg"></div>
+    </div>
+
+    <div data-set="di" hidden>
+      <div class="sc-row"><span id="updTxt">Pembaruan</span><button id="updBtn">Cek</button></div>      
+      <div class="sc-row"><span>Jalankan saat Windows menyala</span><button id="autoStart" class="geser"></button></div>      
+      <div class="sc-row"><span>Pengingat bersuara</span><button id="remSnd" class="geser"></button></div>
+      <div class="sc-row"><span>Notifikasi</span><button id="notifOn" class="geser"></button></div>
+      <div class="sc-row"><span>Warna</span><div id="warna"></div></div>
+      <div class="rem-head">Utama</div>
+      <div class="mz" id="mzUtama"></div>
+      <div class="rem-head">Lainnya</div>
+      <div class="mz" id="mzLain"></div>
+    </div>
+
+    <div data-set="kon" hidden>
+      <div class="rem-head" id="belum"></div>      
+      <div id="pwBox">
+        <div class="rem-head" id="pwMsg"></div>
+        <input id="pwIn" type="password" placeholder="Password, lalu Enter" autocomplete="off">
+      </div>
+
+      <div id="konBox" hidden>
+        <div id="konForm">
+          <div class="rem-head">Asisten: Google Gemini</div>
+          <input id="keyIn" type="password" placeholder="API key Gemini, lalu Enter" autocomplete="off">
+          <div class="rem-head" id="setMsg"></div>
+          <div class="set-opts"><button data-guide="gemini">Cara dapat key Gemini</button></div>
+
+          <div class="rem-head">Web search (Tavily)</div>
+          <input id="tavIn" type="password" placeholder="API key Tavily, lalu Enter" autocomplete="off">
+          <div class="set-opts"><button data-guide="tavily">Cara dapat key Tavily</button></div>
+
+          <div class="rem-head">Gmail</div>
+          <input id="gmId" type="text" placeholder="Client ID" autocomplete="off">
+          <input id="gmSec" type="password" placeholder="Client Secret, lalu Enter" autocomplete="off">
+          <div class="rem-head" id="gmMsg"></div>
+          <div class="set-opts">
+            <button data-guide="gmail">Cara setup Gmail</button>
+            <button id="pwGanti">Ganti password</button>
+          </div>
+        </div>
+
+        <div id="guide" hidden>
+          <div class="rem-head" id="guideHead"></div>
+          <ol id="guideList"></ol>
+          <div class="set-opts">
+            <button id="guideBack">Kembali</button>
+            <button id="guideOpen">Buka website</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="remind" id="timep">
+
+  <div id="tIn"><input type="text" inputmode="numeric" maxlength="8" placeholder="mm:ss" title="Contoh: 5 (menit), 1:30, 1:00:00" aria-label="Durasi timer" autocomplete="off"></div>
+  <div id="tBig"></div>
+    <div class="set-opts">
+      <button id="tGo" title="Mulai / Jeda"></button>
+      <button id="tLap" title="Ambil waktu"><img src="/Asset/Lap.svg" alt="Ambil waktu"></button>
+      <button id="tReset" title="Reset" aria-label="Reset"></button>
+    </div>
+    <div class="rem-list" id="tLaps"></div>
+  <div id="alBox" hidden>
+    <div class="rem-list" id="alList"></div>
+    <button id="alNew">+ Pengingat baru</button>
+
+    <div id="alForm" hidden>
+      <div class="al-row">
+        <input type="text" id="alTime" class="jam" inputmode="numeric" maxlength="5" placeholder="00:00" aria-label="Jam" autocomplete="off">
+        <input type="text" id="alName" placeholder="Nama pengingat" autocomplete="off">
+      </div>
+      <div class="al-row">
+        <select id="alRep" aria-label="Ulangi">
+          <option value="">Tiap hari</option>
+          <option value="12345">Senin–Jumat</option>
+          <option value="60">Sabtu–Minggu</option>
+          <option value="x">Pilih hari</option>
+        </select>
+        <input type="number" id="alMax" min="1" placeholder="∞ kali" title="Berbunyi berapa kali">
+      </div>
+      <div class="al-row" id="alDays" hidden></div>
+      <div class="al-row">
+        <button id="alCancel">Batal</button>
+        <button id="alAdd">Simpan</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="remind" id="ibp">
+    <div id="ibJd">
+      <div id="ibNext"></div>
+      <div id="ibTable"></div>
+      <div class="ib-foot">
+        <span id="ibLoc"></span>
+        <button id="ibMonth" title="Satu bulan"><img src="/Asset/Calendar.svg" alt="Satu bulan"></button>
+        <button id="ibRefresh" title="Perbarui"><img src="/Asset/Refresh.svg" alt="Perbarui"></button>
+        <button id="ibRem" title="Pengingat"><img src="/Asset/Notification.svg" alt="Pengingat"></button>
+      </div>
+    </div>
+    <div id="ibQr" style="display:none">
+      <div class="qbar"><button id="qPrev" aria-label="Ayat sebelumnya">‹</button><button id="qName"></button><button id="qNext" aria-label="Ayat berikutnya">›</button></div>
+      <div id="qList"></div>
+      <div id="qRead"><div class="qa" dir="rtl"></div><div class="qi"></div></div>
+    </div>
+  </div>
+
+  <div class="remind" id="calcp">
+    <div id="calcExp"></div>
+    <div id="calcRes">0</div>
+    <div id="calcKeys"></div>
+  </div>
+
+  <div id="tr">
+    <div id="trBody"></div>
+    <button class="mb" id="trPlay" title="Putar / Jeda"></button>
+  </div>
+
+  <div id="seek">
+    <span id="skNow">0:00</span>
+    <input type="range" id="skBar" min="0" max="1" value="0" aria-label="Posisi lagu">
+    <span id="skEnd">0:00</span>
+  </div>
+
+  <div id="qstrip"><div class="qa" dir="rtl"></div><div class="qi"></div></div>
+  <div id="wtoast"><img src="/Asset/WhatsApp.svg" alt="WhatsApp"><span></span></div>
+  <div id="qans"><button id="qansX" aria-label="Tutup">×</button><div id="qansT"></div></div>
+  <div id="tmini"></div>
+
+  <div id="alRing">
+    <b id="alClock"></b>
+    <span id="alText"></span>
+    <div id="alSlide">
+      <small>Geser untuk mematikan</small>
+      <button id="alKnob" aria-label="Matikan alarm">›</button>
+    </div>
+    <button id="alSnooze">Tunda 5 menit</button>
+  </div>  
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
